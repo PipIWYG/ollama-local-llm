@@ -119,17 +119,6 @@ def query_rag(chain, question):
     print("\nResponse:")
     print(response)
 
-
-# documents = load_documents() # Call this later
-# chunks = split_documents(loaded_docs) # Call this later
-# embedding_function = get_embedding_function() # Call this later
-# embedding_function = get_embedding_function_hf() # Use this if choosing Option B
-# vector_store = get_vector_store(embedding_function) # Call this later
-# vector_store = index_documents(chunks, embedding_function) # Call this for initial indexing
-# vector_store = Chroma(persist_directory=CHROMA_PATH, embedding_function=embedding_function)
-# vector_store = get_vector_store(embedding_function) # Assuming DB is already indexed
-# rag_chain = create_rag_chain(vector_store) # Call this later
-
 # --- Main Execution ---
 if __name__ == "__main__":
     # 1. Load Documents
