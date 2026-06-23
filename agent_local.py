@@ -3,15 +3,10 @@ import os
 from dotenv import load_dotenv
 from langchain.tools import tool
 from langchain_ollama import ChatOllama
-#from langchain import hub
 from langchain_classic import hub
 from langsmith import Client
-#from langchain.agents import create_tool_calling_agent
 from langgraph.prebuilt import create_react_agent
-#from langchain.agents import AgentExecutor
-#from langchain.agents import AgentExecutor
 from langchain_classic.agents import AgentExecutor
-#from langchain.agents.agent_executor import AgentExecutor
 import datetime
 import httpx
 
@@ -38,8 +33,7 @@ def get_agent_llm(model_name="qwen3:8b", temperature=0):
         temperature=temperature,  # Lower temperature for more predictable tool use
         # Consider increasing num_ctx if expecting long conversations or complex reasoning
         num_ctx=8192,
-	max_retries=10,
-	stream=True,
+#	stream=True,
         keep_alive="1h", # Keeps the model loaded in memory to prevent cold start timeouts
         client_kwargs={
             "timeout": httpx.Timeout(120.0, connect=15.0) # 120-second read timeout
@@ -57,22 +51,19 @@ def get_agent_prompt(prompt_hub_name="hwchase17/openai-tools-agent"):
         prompt_hub_name,
         dangerously_pull_public_prompt=True
     )
-#    prompt = hub.pull(prompt_hub_name,dangerously_pull_public_prompt=True)
     print(f"Pulled agent prompt from Hub: {prompt_hub_name}")
-    # print("Prompt Structure:")
-    # prompt.pretty_print() # Uncomment to see the prompt structure
+    print("Prompt Structure:")
+    prompt.pretty_print() # Uncomment to see the prompt structure
     return prompt
 
 def build_agent(llm, tools, prompt):
     """Builds the tool-calling agent runnable."""
-    #agent = create_react_agent(llm, tools)
     agent = create_react_agent(llm, tools)
     print("Agent runnable created.")
     return agent
 
 def create_agent_executor(agent, tools):
     """Creates the agent executor."""
-#    agent_executor = create_react_agent(llm, tools)
     agent_executor = AgentExecutor(
         agent=agent,
         tools=tools,
@@ -87,12 +78,11 @@ def run_agent(executor, user_input):
     print(f"Input: {user_input}")
     response = executor.invoke({"input": user_input})
     print("\nAgent Response:")
-    print(response['message']['content'])
-#    print(response['output'])
+    print(response['output'])
 
 # --- Main Execution ---
 if __name__ == "__main__":
-    # 1. Define Tools (already done above)
+    # 1. Define Tools
     tools = [get_current_datetime]
     print("Custom tool defined.")
 
@@ -109,11 +99,6 @@ if __name__ == "__main__":
     agent_executor = create_agent_executor(agent_runnable, tools)
 
     # 6. Run Agent
-#    run_agent(agent_executor, "What is the current date?")
-#    run_agent(agent_executor, "What time is it right now? Use HH:MM format.")
+    run_agent(agent_executor, "What is the current date?")
+    run_agent(agent_executor, "What time is it right now? Use HH:MM format.")
     run_agent(agent_executor, "Tell me a joke.") # Should not use the tool
-
-# agent_llm = get_agent_llm() # Call this later
-# agent_prompt = get_agent_prompt() # Call this later
-# agent_runnable = build_agent(agent_llm, tools, agent_prompt) # Call this later
-# agent_executor = create_agent_executor(agent_runnable, tools) # Call this later
